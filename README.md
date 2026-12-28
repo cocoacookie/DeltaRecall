@@ -9,33 +9,6 @@ backbone weights are never modified, and only a small per-layer memory adapter
 This repo provides the inference, training, and evaluation code for DeltaRecall,
 together with the best 9B / 27B adapters and their head-calibration files.
 
-## :bell: News
-
-- **:fire: \[2026-09] DeltaRecall released.**
-
-## Introduction
-
-A full key–value (KV) cache stores every historical token and grows linearly
-with context; a recent window or a single compressed state has fixed cost but
-covers only local access *or* global history in isolation. DeltaRecall organizes
-three complementary memories at **every full-attention layer**:
-
-- **Active Cache** — attention sinks and the recent window (continuous local access);
-- **Selective Cache** — a few remote exact KV entries the compressed state cannot reconstruct (addressable evidence);
-- **Compressive Memory** — a fixed-size Gated DeltaNet state that covers the growing history.
-
-**Key insight.** The compressor already exposes its *write demand* when it
-absorbs a token. We combine the Gated DeltaNet write gate `β` and the
-value-prediction residual `e` into a native, query-free demand `s = β·‖e‖₂`,
-which — after intra-layer normalization and semantic-calibrated head
-aggregation — becomes the routing score that decides *which* remote tokens stay
-exact in the Selective Cache. The signal is available at prefill, needs no
-question and no auxiliary scorer.
-
-On Qwen3.5-9B/27B, DeltaRecall attains the best Overall among compression methods
-across the LongBench v2 budget settings, and keeps its advantage on multi-turn
-SCBench and ultra-long RULER.
-
 ## Usage
 
 ### Installation
